@@ -6,13 +6,14 @@ import Fastify from "fastify";
 import helmet from "@fastify/helmet";
 import rateLimit from "@fastify/rate-limit";
 import fastifyStatic from "@fastify/static";
-
+import { scansRoutes } from "./routes/scans.js";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const isProd = process.env.NODE_ENV === "production";
 const port = Number(process.env.PORT) || 3000;
 const clientDist = path.resolve(__dirname, "../../client/dist");
+
 
 const app = Fastify({
   logger: true,
@@ -47,6 +48,8 @@ app.get("/api/health", async () => {
     uptime: Math.floor(process.uptime()),
   };
 });
+
+await app.register(scansRoutes, { prefix: "/api" });
 
 const hasClientBuild = fs.existsSync(clientDist);
 
