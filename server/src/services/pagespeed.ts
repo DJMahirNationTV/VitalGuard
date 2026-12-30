@@ -58,14 +58,17 @@ export async function runPageSpeedAudit(
 
   const endpoint = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?${params.toString()}`;
 
-  // Pagespeed needs some time to run, especially for mobile audits. Set a timeout of 45 seconds.
-  const response = await fetch(endpoint, {
-    signal: AbortSignal.timeout(45_000),
-  });
+  const signal = AbortSignal.timeout(45_000);
+  let response: Response;
+  try {
+    response = await fetch(endpoint, { signal });
+  } catch {
+    throw new Error(signal.aborted ? "PageSpeed audit timed out." : "Could not reach the PageSpeed API.");
+  }
 
   if (!response.ok) {
-    const errorText = await response.text();
-    throw new Error(`PageSpeed API error (${response.status}): ${errorText}`);
+    await response.body?.cancel().catch(() => undefined);
+    throw new Error(`PageSpeed API error (${response.status}).`);
   }
 
   const data = (await response.json()) as any;
