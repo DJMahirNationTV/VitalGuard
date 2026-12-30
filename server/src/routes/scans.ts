@@ -6,7 +6,7 @@ import {
   type PageSpeedResult,
   type Strategy,
 } from "../services/pagespeed.js";
-import { normalizeAndValidateUrl } from "../services/ssrf.js";
+import { getScanTarget, type ScanTarget } from "../services/ssrf.js";
 
 const createScanSchema = z.object({
   url: z.string().trim().min(1, "Bitte eine URL angeben."),
@@ -48,9 +48,9 @@ export async function scansRoutes(app: FastifyInstance) {
         });
       }
 
-      let targetUrl: string;
+      let target: ScanTarget;
       try {
-        targetUrl = await normalizeAndValidateUrl(parsedBody.data.url);
+        target = await getScanTarget(parsedBody.data.url);
       } catch (err) {
         return reply.code(400).send({
           error: err instanceof Error ? err.message : "Ungültige URL",
@@ -58,6 +58,7 @@ export async function scansRoutes(app: FastifyInstance) {
       }
 
       const { strategy } = parsedBody.data;
+      const targetUrl = target.url.toString();
 
       // Run the PageSpeed audit and handle errors gracefully
       const [pagespeedRes] = await Promise.allSettled([
