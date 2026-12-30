@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import { checkHeaders, type HeadersResult } from "../services/headers.js";
 import {
   runPageSpeedAudit,
   type PageSpeedResult,
@@ -21,9 +22,11 @@ export interface ScanRecord {
   createdAt: string;
   pagespeed: PageSpeedResult | null;
   ssl: SslResult | null;
+  headers: HeadersResult | null;
   errors: {
     pagespeed?: string;
     ssl?: string;
+    headers?: string;
   };
 }
 
@@ -63,15 +66,17 @@ export async function scansRoutes(app: FastifyInstance) {
       const { strategy } = parsedBody.data;
       const targetUrl = target.url.toString();
 
-      const [pagespeedRes, sslRes] = await Promise.allSettled([
+      const [pagespeedRes, sslRes, headersRes] = await Promise.allSettled([
         runPageSpeedAudit(targetUrl, strategy),
         checkSsl(target),
+        checkHeaders(target),
       ]);
 
       const errors: ScanRecord["errors"] = {};
       const pagespeed =
         pagespeedRes.status === "fulfilled" ? pagespeedRes.value : null;
       const ssl = sslRes.status === "fulfilled" ? sslRes.value : null;
+      const headers = headersRes.status === "fulfilled" ? headersRes.value : null;
 
       if (pagespeedRes.status === "rejected") {
         request.log.error(pagespeedRes.reason, "PageSpeed audit failed");
@@ -89,6 +94,14 @@ export async function scansRoutes(app: FastifyInstance) {
             : "TLS-Prüfung fehlgeschlagen";
       }
 
+      if (headersRes.status === "rejected") {
+        request.log.warn(headersRes.reason, "Security header check failed");
+        errors.headers =
+          headersRes.reason instanceof Error
+            ? headersRes.reason.message
+            : "HTTP-Header-Prüfung fehlgeschlagen";
+      }
+
       const record: ScanRecord = {
         id: randomUUID(),
         url: targetUrl,
@@ -96,6 +109,7 @@ export async function scansRoutes(app: FastifyInstance) {
         createdAt: new Date().toISOString(),
         pagespeed,
         ssl,
+        headers,
         errors,
       };
 
