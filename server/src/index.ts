@@ -6,6 +6,7 @@ import Fastify from "fastify";
 import helmet from "@fastify/helmet";
 import rateLimit from "@fastify/rate-limit";
 import fastifyStatic from "@fastify/static";
+import { openDb } from "./db/index.js";
 import { scansRoutes } from "./routes/scans.js";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -49,7 +50,11 @@ app.get("/api/health", async () => {
   };
 });
 
-await app.register(scansRoutes, { prefix: "/api" });
+const db = openDb();
+app.addHook("onClose", async () => {
+  db.$client.close();
+});
+await app.register(scansRoutes, { prefix: "/api", db });
 
 const hasClientBuild = fs.existsSync(clientDist);
 
