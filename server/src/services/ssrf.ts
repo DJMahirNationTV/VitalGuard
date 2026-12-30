@@ -1,6 +1,6 @@
 import dns from "node:dns/promises";
 import type { LookupAddress } from "node:dns";
-import { BlockList, isIP } from "node:net";
+import { BlockList, isIP, type LookupFunction } from "node:net";
 
 const blocked = new BlockList();
 blocked.addSubnet("0.0.0.0", 8);
@@ -75,4 +75,22 @@ export async function getScanTarget(rawUrl: string): Promise<ScanTarget> {
   }
 
   return { url, hostname, addresses };
+}
+
+export function targetLookup(target: ScanTarget): LookupFunction {
+  // Use only the DNS answers we already checked when opening the connection.
+  return (_hostname, options, callback) => {
+    const addresses = options.family
+      ? target.addresses.filter(({ family }) => family === options.family)
+      : target.addresses;
+    const [first] = addresses;
+
+    if (!first) {
+      callback(new Error("Keine passende IP-Adresse gefunden."), "");
+    } else if (options.all) {
+      callback(null, addresses);
+    } else {
+      callback(null, first.address, first.family);
+    }
+  };
 }
