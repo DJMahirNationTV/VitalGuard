@@ -6,7 +6,8 @@ import {
   type PageSpeedResult,
   type Strategy,
 } from "../services/pagespeed.js";
-import { normalizeAndValidateUrl } from "../services/ssrf.js";
+import { checkSsl, type SslResult } from "../services/ssl.js";
+import { getScanTarget, type ScanTarget } from "../services/ssrf.js";
 
 const createScanSchema = z.object({
   url: z.string().trim().min(1, "Bitte eine URL angeben."),
@@ -19,8 +20,10 @@ export interface ScanRecord {
   strategy: Strategy;
   createdAt: string;
   pagespeed: PageSpeedResult | null;
+  ssl: SslResult | null;
   errors: {
     pagespeed?: string;
+    ssl?: string;
   };
 }
 
@@ -48,9 +51,9 @@ export async function scansRoutes(app: FastifyInstance) {
         });
       }
 
-      let targetUrl: string;
+      let target: ScanTarget;
       try {
-        targetUrl = await normalizeAndValidateUrl(parsedBody.data.url);
+        target = await getScanTarget(parsedBody.data.url);
       } catch (err) {
         return reply.code(400).send({
           error: err instanceof Error ? err.message : "Ungültige URL",
@@ -58,15 +61,17 @@ export async function scansRoutes(app: FastifyInstance) {
       }
 
       const { strategy } = parsedBody.data;
+      const targetUrl = target.url.toString();
 
-      // Run the PageSpeed audit and handle errors gracefully
-      const [pagespeedRes] = await Promise.allSettled([
+      const [pagespeedRes, sslRes] = await Promise.allSettled([
         runPageSpeedAudit(targetUrl, strategy),
+        checkSsl(target),
       ]);
 
       const errors: ScanRecord["errors"] = {};
       const pagespeed =
         pagespeedRes.status === "fulfilled" ? pagespeedRes.value : null;
+      const ssl = sslRes.status === "fulfilled" ? sslRes.value : null;
 
       if (pagespeedRes.status === "rejected") {
         request.log.error(pagespeedRes.reason, "PageSpeed audit failed");
@@ -76,12 +81,21 @@ export async function scansRoutes(app: FastifyInstance) {
             : "PageSpeed-Abfrage fehlgeschlagen";
       }
 
+      if (sslRes.status === "rejected") {
+        request.log.warn(sslRes.reason, "TLS check failed");
+        errors.ssl =
+          sslRes.reason instanceof Error
+            ? sslRes.reason.message
+            : "TLS-Prüfung fehlgeschlagen";
+      }
+
       const record: ScanRecord = {
         id: randomUUID(),
         url: targetUrl,
         strategy,
         createdAt: new Date().toISOString(),
         pagespeed,
+        ssl,
         errors,
       };
 
