@@ -1,0 +1,87 @@
+export type Strategy = 'mobile' | 'desktop'
+
+export interface Metric {
+  value: number | null
+  displayValue: string | null
+  score: number | null
+}
+
+interface PageSpeed {
+  scores: {
+    performance: number | null
+    accessibility: number | null
+    bestPractices: number | null
+    seo: number | null
+  }
+  vitals: {
+    lcp: Metric
+    cls: Metric
+    fcp: Metric
+    tbt: Metric
+    ttfb: Metric
+    inpFieldMs: number | null
+  }
+}
+
+interface Ssl {
+  hostname: string
+  port: number
+  issuer: string | null
+  expiresAt: string
+  daysRemaining: number
+  valid: boolean
+  error: string | null
+}
+
+interface SecurityHeaders {
+  url: string
+  status: number
+  score: number
+  headers: { name: string; value: string | null; passed: boolean }[]
+}
+
+export interface Scan {
+  id: string
+  url: string
+  strategy: Strategy
+  createdAt: string
+  pagespeed: PageSpeed | null
+  ssl: Ssl | null
+  headers: SecurityHeaders | null
+  errors: Partial<Record<'pagespeed' | 'ssl' | 'headers', string>>
+}
+
+async function request<T>(path: string, options?: RequestInit): Promise<T> {
+  const response = await fetch('/api/scans' + path, options)
+
+  if (!response.ok) {
+    const data = await response.json().catch(() => null) as { details?: string[]; error?: string; message?: string } | null
+    throw new Error(data?.details?.[0] || data?.message || data?.error || 'The request failed. Try again.')
+  }
+
+  return response.json()
+}
+
+export function createScan(url: string, strategy: Strategy) {
+  return request<Scan>('', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ url, strategy }),
+  })
+}
+
+export function getScans(signal: AbortSignal) {
+  return request<{ items: Scan[] }>('', { signal })
+}
+
+export function getScan(id: string, signal: AbortSignal) {
+  return request<Scan>('/' + encodeURIComponent(id), { signal })
+}
+
+export function formatDate(value: string) {
+  return new Date(value).toLocaleDateString(undefined, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  })
+}
