@@ -20,6 +20,9 @@ importers:
       '@power-seo/core':
         specifier: 1.0.19
         version: 1.0.19
+      '@power-seo/schema':
+        specifier: 1.0.19
+        version: 1.0.19
       better-sqlite3:
         specifier: ^13.2.0
         version: 13.2.0
@@ -564,6 +567,15 @@ packages:
   '@power-seo/core@1.0.19':
     resolution: {integrity: sha512-VkBKWL+0iB2gz94MdxUSTmV0VcbkopM2x0bjVDm6bH821mPtQIfZHU/ie6huiiULpyq3asIfFCjNKM6JNHyIMw==}
     engines: {node: '>=18.0.0', npm: '>=9.0.0', pnpm: '>=8.0.0'}
+
+  '@power-seo/schema@1.0.19':
+    resolution: {integrity: sha512-oPiFwl/HlInXQJDJiaP+BEV58iK7657hZCEXwznvwk7jWZB3iWTxzRAy3DhfyXWr3KtjxGGwpfa4Q+rZTtmBqA==}
+    engines: {node: '>=18.0.0', npm: '>=9.0.0', pnpm: '>=8.0.0'}
+    peerDependencies:
+      react: ^18.0.0 || ^19.0.0
+    peerDependenciesMeta:
+      react:
+        optional: true
 
   '@types/better-sqlite3@9.6.0':
     resolution: {integrity: sha512-ZEEwBSgMu7GYJOynoagg5X9JbxfL6dTJDsgViJIqh67jV44kyOr9RXfmFjLK5rzC4MWssP06t9hu/JwGDnUbCg==}
@@ -1456,6 +1468,10 @@ snapshots:
   '@pinojs/redact@0.4.0': {}
 
   '@power-seo/core@1.0.19': {}
+
+  '@power-seo/schema@1.0.19':
+    dependencies:
+      '@power-seo/core': 1.0.19
 
   '@types/better-sqlite3@9.6.0':
     dependencies:
