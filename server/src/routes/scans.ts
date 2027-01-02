@@ -5,7 +5,9 @@ import { z } from "zod";
 import type { openDb } from "../db/index.js";
 import { scans, type ScanRecord } from "../db/schema.js";
 import { checkHeaders } from "../services/headers.js";
+import { fetchPage } from "../services/http.js";
 import { runPageSpeedAudit } from "../services/pagespeed.js";
+import { checkSeo } from "../services/seo.js";
 import { checkSsl } from "../services/ssl.js";
 import { getScanTarget, type ScanTarget } from "../services/ssrf.js";
 
@@ -13,6 +15,20 @@ const createScanSchema = z.object({
   url: z.string().trim().min(1, "Bitte eine URL angeben."),
   strategy: z.enum(["mobile", "desktop"]).default("mobile"),
 });
+
+function checkPage(target: ScanTarget) {
+  return fetchPage(target, async (response, url) => {
+    const headers = checkHeaders(response, url);
+
+    try {
+      const seo = await checkSeo(response, url);
+      return { headers, seo, seoError: null };
+    } catch (error) {
+      const seoError = error instanceof Error ? error.message : "The SEO check failed.";
+      return { headers, seo: null, seoError };
+    }
+  });
+}
 
 export async function scansRoutes(app: FastifyInstance, { db }: { db: ReturnType<typeof openDb> }) {
   app.post(
@@ -47,17 +63,17 @@ export async function scansRoutes(app: FastifyInstance, { db }: { db: ReturnType
       const { strategy } = parsedBody.data;
       const targetUrl = target.url.toString();
 
-      const [pagespeedRes, sslRes, headersRes] = await Promise.allSettled([
+      const [pagespeedRes, sslRes, pageRes] = await Promise.allSettled([
         runPageSpeedAudit(targetUrl, strategy),
         checkSsl(target),
-        checkHeaders(target),
+        checkPage(target),
       ]);
 
       const errors: ScanRecord["errors"] = {};
       const pagespeed =
         pagespeedRes.status === "fulfilled" ? pagespeedRes.value : null;
       const ssl = sslRes.status === "fulfilled" ? sslRes.value : null;
-      const headers = headersRes.status === "fulfilled" ? headersRes.value : null;
+      const page = pageRes.status === "fulfilled" ? pageRes.value : null;
 
       if (pagespeedRes.status === "rejected") {
         request.log.error(pagespeedRes.reason, "PageSpeed audit failed");
@@ -75,13 +91,16 @@ export async function scansRoutes(app: FastifyInstance, { db }: { db: ReturnType
             : "TLS-Prüfung fehlgeschlagen";
       }
 
-      if (headersRes.status === "rejected") {
-        request.log.warn(headersRes.reason, "Security header check failed");
+      if (pageRes.status === "rejected") {
+        request.log.warn(pageRes.reason, "Page request failed");
         errors.headers =
-          headersRes.reason instanceof Error
-            ? headersRes.reason.message
+          pageRes.reason instanceof Error
+            ? pageRes.reason.message
             : "HTTP-Header-Prüfung fehlgeschlagen";
+        errors.seo = errors.headers;
       }
+
+      if (page?.seoError) errors.seo = page.seoError;
 
       const record: ScanRecord = {
         id: randomUUID(),
@@ -90,7 +109,8 @@ export async function scansRoutes(app: FastifyInstance, { db }: { db: ReturnType
         createdAt: new Date().toISOString(),
         pagespeed,
         ssl,
-        headers,
+        headers: page?.headers ?? null,
+        seo: page?.seo ?? null,
         errors,
       };
 
