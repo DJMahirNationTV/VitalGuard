@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react'
 import {
   Activity, CalendarDays, Check, CircleAlert, CircleHelp, Gauge, Globe2,
-  LockKeyhole, Monitor, ShieldCheck, Smartphone, TriangleAlert, Users, X,
+  LockKeyhole, Monitor, Search, ShieldCheck, Smartphone, TriangleAlert, Users, X,
 } from 'lucide-react'
 import { Pie, PieChart } from 'recharts'
 import { formatDate, type Scan } from './api'
+import SeoDetails from './SeoDetails'
 
 const scores = [
   ['performance', 'Performance'],
@@ -93,7 +94,7 @@ function CheckError({ error }: { error?: string }) {
 }
 
 export default function Report({ scan }: { scan: Scan }) {
-  const { pagespeed, ssl, headers, errors } = scan
+  const { pagespeed, ssl, headers, seo, errors } = scan
   const DeviceIcon = scan.strategy === 'desktop' ? Monitor : Smartphone
   const inp = pagespeed?.vitals.inpFieldMs
   const inpTone = inp == null ? 'unknown' : inp <= 200 ? 'good' : inp <= 500 ? 'fair' : 'poor'
@@ -156,6 +157,12 @@ export default function Report({ scan }: { scan: Scan }) {
               </dd>
             </div>
           </dl>
+        </Section>
+      )}
+
+      {(seo || errors.seo) && (
+        <Section title="SEO checker" icon={<Search size={19} aria-hidden="true" />}>
+          {seo ? <SeoDetails seo={seo} /> : <CheckError error={errors.seo} />}
         </Section>
       )}
 

@@ -44,6 +44,14 @@ interface SecurityHeaders {
   }[]
 }
 
+export interface SeoResult {
+  title: string | null
+  description: string | null
+  canonical: string | null
+  robots: string[]
+  issues: string[]
+}
+
 export interface Scan {
   id: string
   url: string
@@ -52,7 +60,8 @@ export interface Scan {
   pagespeed: PageSpeed | null
   ssl: Ssl | null
   headers: SecurityHeaders | null
-  errors: Partial<Record<'pagespeed' | 'ssl' | 'headers', string>>
+  seo?: SeoResult | null
+  errors: Partial<Record<'pagespeed' | 'ssl' | 'headers' | 'seo', string>>
 }
 
 interface ApiError {
