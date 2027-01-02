@@ -1,7 +1,9 @@
 import { MIMEType } from "node:util";
 import { validateMetaDescription, validateTitle } from "@power-seo/core";
 import { loadBuffer } from "cheerio";
+import { readBody } from "./http.js";
 import { checkSchema, type SchemaResult } from "./schema.js";
+import type { SitemapResult } from "./sitemap.js";
 
 const maxPageBytes = 1024 * 1024;
 const maxTagLength = 2048;
@@ -13,6 +15,7 @@ export interface SeoResult {
   robots: string[];
   issues: string[];
   schema?: SchemaResult;
+  sitemap?: SitemapResult;
 }
 
 function parseUrl(value: string, base: URL) {
@@ -20,25 +23,6 @@ function parseUrl(value: string, base: URL) {
     return new URL(value, base);
   } catch {
     return null;
-  }
-}
-
-async function readHtml(body: ReadableStream<Uint8Array>) {
-  const reader = body.getReader();
-  const chunks: Uint8Array[] = [];
-  let bytes = 0;
-
-  try {
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) return Buffer.concat(chunks, bytes);
-
-      bytes += value.byteLength;
-      if (bytes > maxPageBytes) throw new Error("The HTML is larger than 1 MB.");
-      chunks.push(value);
-    }
-  } finally {
-    reader.releaseLock();
   }
 }
 
@@ -52,7 +36,7 @@ export async function checkSeo(response: Response, url: URL): Promise<SeoResult>
   }
 
   const charset = new MIMEType(contentType).params.get("charset");
-  const html = await readHtml(response.body);
+  const html = await readBody(response.body, maxPageBytes, "The HTML is larger than 1 MB.");
   const $ = loadBuffer(html, { encoding: { transportLayerEncodingLabel: charset ?? undefined } });
   const head = $("head");
   const title = head.find("title").first().text().trim() || null;

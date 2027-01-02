@@ -8,6 +8,7 @@ import { checkHeaders } from "../services/headers.js";
 import { fetchPage } from "../services/http.js";
 import { runPageSpeedAudit } from "../services/pagespeed.js";
 import { checkSeo } from "../services/seo.js";
+import { checkSitemap } from "../services/sitemap.js";
 import { checkSsl } from "../services/ssl.js";
 import { getScanTarget, type ScanTarget } from "../services/ssrf.js";
 
@@ -16,8 +17,8 @@ const createScanSchema = z.object({
   strategy: z.enum(["mobile", "desktop"]).default("mobile"),
 });
 
-function checkPage(target: ScanTarget) {
-  return fetchPage(target, async (response, url) => {
+async function checkPage(target: ScanTarget) {
+  const page = await fetchPage(target, async (response, url) => {
     const headers = checkHeaders(response, url);
 
     try {
@@ -28,6 +29,9 @@ function checkPage(target: ScanTarget) {
       return { headers, seo: null, seoError };
     }
   });
+
+  if (page.seo) page.seo.sitemap = await checkSitemap(new URL(page.headers.url));
+  return page;
 }
 
 export async function scansRoutes(app: FastifyInstance, { db }: { db: ReturnType<typeof openDb> }) {

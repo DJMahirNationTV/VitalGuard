@@ -7,8 +7,8 @@ const maxRedirects = 5;
 export async function fetchPage<T>(
   firstTarget: ScanTarget,
   readPage: (response: Response, url: URL) => Promise<T>,
+  signal = AbortSignal.timeout(12_000),
 ): Promise<T> {
-  const signal = AbortSignal.timeout(12_000);
   let target = firstTarget;
 
   for (let count = 0; ; count++) {
@@ -44,5 +44,24 @@ export async function fetchPage<T>(
     } finally {
       await dispatcher.destroy();
     }
+  }
+}
+
+export async function readBody(body: ReadableStream<Uint8Array>, limit: number, message: string) {
+  const reader = body.getReader();
+  const chunks: Uint8Array[] = [];
+  let bytes = 0;
+
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) return Buffer.concat(chunks, bytes);
+
+      bytes += value.byteLength;
+      if (bytes > limit) throw new Error(message);
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
   }
 }
