@@ -63,6 +63,25 @@ export interface SitemapResult {
   issueCount: number
 }
 
+export interface ImageAudit {
+  total: number
+  checked: number
+  missingAlt: number
+  issues: {
+    source: string
+    severity: 'error' | 'warning'
+    message: string
+  }[]
+  issueCount: number
+}
+
+export interface MetaDraft {
+  title: string
+  description: string
+  canonical: string
+  image: string
+}
+
 export interface SeoResult {
   title: string | null
   description: string | null
@@ -71,6 +90,8 @@ export interface SeoResult {
   issues: string[]
   schema?: SchemaResult
   sitemap?: SitemapResult
+  images?: ImageAudit
+  metaDraft?: MetaDraft
 }
 
 export interface Scan {
@@ -83,6 +104,22 @@ export interface Scan {
   headers: SecurityHeaders | null
   seo?: SeoResult | null
   errors: Partial<Record<'pagespeed' | 'ssl' | 'headers' | 'seo', string>>
+}
+
+export interface ScoreTrend {
+  latest: number
+  direction: 'improving' | 'declining' | 'stable' | null
+  change: number | null
+}
+
+export interface AnalyticsResult {
+  points: {
+    date: string
+    seo: number | null
+    performance: number | null
+  }[]
+  seo: ScoreTrend | null
+  performance: ScoreTrend | null
 }
 
 interface ApiError {
@@ -116,6 +153,10 @@ export function getScans(signal: AbortSignal) {
 
 export function getScan(id: string, signal: AbortSignal) {
   return request<Scan>('/' + encodeURIComponent(id), { signal })
+}
+
+export function getScanAnalytics(id: string, signal: AbortSignal) {
+  return request<AnalyticsResult>('/' + encodeURIComponent(id) + '/analytics', { signal })
 }
 
 export function formatDate(value: string) {

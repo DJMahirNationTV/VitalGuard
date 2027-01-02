@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react'
 import {
-  Activity, CalendarDays, Check, CircleAlert, CircleHelp, Gauge, Globe2,
+  Activity, BarChart3, CalendarDays, Check, CircleAlert, CircleHelp, Gauge, Globe2,
   LockKeyhole, Monitor, Search, ShieldCheck, Smartphone, TriangleAlert, Users, X,
 } from 'lucide-react'
 import { Pie, PieChart } from 'recharts'
 import { formatDate, type Scan } from './api'
+import ScanAnalytics from './ScanAnalytics'
 import SeoDetails from './SeoDetails'
 
 const scores = [
@@ -162,9 +163,13 @@ export default function Report({ scan }: { scan: Scan }) {
 
       {(seo || errors.seo) && (
         <Section title="SEO checker" icon={<Search size={19} aria-hidden="true" />}>
-          {seo ? <SeoDetails seo={seo} /> : <CheckError error={errors.seo} />}
+          {seo ? <SeoDetails key={scan.id} seo={seo} url={headers?.url ?? scan.url} /> : <CheckError error={errors.seo} />}
         </Section>
       )}
+
+      <Section title="Scan trends" icon={<BarChart3 size={19} aria-hidden="true" />}>
+        <ScanAnalytics key={scan.id} id={scan.id} />
+      </Section>
 
       <Section title="SSL/TLS certificate" icon={<LockKeyhole size={19} aria-hidden="true" />}>
         {ssl ? (

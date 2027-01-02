@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@power-seo/meta':
+        specifier: 1.0.19
+        version: 1.0.19
       lucide-react:
         specifier: ^1.96.0
         version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
@@ -362,6 +365,14 @@ packages:
 
   '@oxc-project/types@0.164.0':
     resolution: {integrity: sha512-1JjEcP70HexWwqyVcprAljkmeuPuX455ayiUrqnbXEt3NeN/N0+qxCkln3Gywccyd625TfmrqY3nwoLyKO6r6g==}
+
+  '@power-seo/core@1.0.19':
+    resolution: {integrity: sha512-VkBKWL+0iB2gz94MdxUSTmV0VcbkopM2x0bjVDm6bH821mPtQIfZHU/ie6huiiULpyq3asIfFCjNKM6JNHyIMw==}
+    engines: {node: '>=18.0.0', npm: '>=9.0.0', pnpm: '>=8.0.0'}
+
+  '@power-seo/meta@1.0.19':
+    resolution: {integrity: sha512-NZP1XSoQ+ZZAZzrN+tZgQjyihdKrVxePlf8F6zgds+4VWZ5AP8HB8zNHDLhwJ2qI8FzO6c4qkyif6URWxaEsOQ==}
+    engines: {node: '>=18.0.0', npm: '>=9.0.0', pnpm: '>=8.0.0'}
 
   '@reduxjs/toolkit@2.17.0':
     resolution: {integrity: sha512-PWbbzfO/n9O0Jjj0OYT9+T9ICQ2tRoKFOV4kxBBYsvmbeiSLeFGcoJSPzZ6SEhoBcSKmZkXyaMpDZm4oKb7g3w==}
@@ -1838,6 +1849,12 @@ snapshots:
   '@opentelemetry/api@1.9.1': {}
 
   '@oxc-project/types@0.164.0': {}
+
+  '@power-seo/core@1.0.19': {}
+
+  '@power-seo/meta@1.0.19':
+    dependencies:
+      '@power-seo/core': 1.0.19
 
   '@reduxjs/toolkit@2.17.0(@types/react@19.3.4)(react-redux@9.3.3(@types/react@19.3.4)(react@19.3.1)(redux@5.0.1))(react@19.3.1)':
     dependencies:

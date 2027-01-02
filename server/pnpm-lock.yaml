@@ -17,7 +17,13 @@ importers:
       '@fastify/static':
         specifier: ^11.0.0
         version: 11.0.0
+      '@power-seo/analytics':
+        specifier: 1.0.19
+        version: 1.0.19
       '@power-seo/core':
+        specifier: 1.0.19
+        version: 1.0.19
+      '@power-seo/images':
         specifier: 1.0.19
         version: 1.0.19
       '@power-seo/schema':
@@ -570,8 +576,33 @@ packages:
   '@pinojs/redact@0.4.0':
     resolution: {integrity: sha512-k2ENnmBugE/rzQfEcdWHcCY+/FM3VLzH9cYEsbdsoqrvzAKRhUZeRNhAZvB8OitQJ1TBed3yqWtdjzS6wJKBwg==}
 
+  '@power-seo/analytics@1.0.19':
+    resolution: {integrity: sha512-F9JyCSLkF7AerKDCaF3e0AfnmNptQMOQfS1QeUTL17ABhMZjiwPV7axZcCRxJ61xZznmsMk3ABA6kQq9fl+A8A==}
+    engines: {node: '>=18.0.0', npm: '>=9.0.0', pnpm: '>=8.0.0'}
+
+  '@power-seo/audit@1.0.19':
+    resolution: {integrity: sha512-WOYYY3BHiFP5qCCxN+ZX/bibRHXCkX0WQEaGhMY8AGoHKdXS3AaOsEywu6gVFxc9bJOWmGZZU18KK7ssWV9bTA==}
+    engines: {node: '>=18.0.0', npm: '>=9.0.0', pnpm: '>=8.0.0'}
+
+  '@power-seo/content-analysis@1.0.19':
+    resolution: {integrity: sha512-qnLjEuRnTnPLmou4pGQz+wj0zTVqU2o/l/mceWGaba3zveIwCYvzD+E8B0G0EMh5nllf+b9EUNhYVSen69neuQ==}
+    engines: {node: '>=18.0.0', npm: '>=9.0.0', pnpm: '>=8.0.0'}
+    peerDependencies:
+      react: ^18.0.0 || ^19.0.0
+    peerDependenciesMeta:
+      react:
+        optional: true
+
   '@power-seo/core@1.0.19':
     resolution: {integrity: sha512-VkBKWL+0iB2gz94MdxUSTmV0VcbkopM2x0bjVDm6bH821mPtQIfZHU/ie6huiiULpyq3asIfFCjNKM6JNHyIMw==}
+    engines: {node: '>=18.0.0', npm: '>=9.0.0', pnpm: '>=8.0.0'}
+
+  '@power-seo/images@1.0.19':
+    resolution: {integrity: sha512-8/Pf+lo9eC0Y51aby58paqWqaGNCSVx/eUlYr4ev4SZ4lo4bbOSdGztNkz7R9U9YhcYXinYgAFDFl+dDgOgnYw==}
+    engines: {node: '>=18.0.0', npm: '>=9.0.0', pnpm: '>=8.0.0'}
+
+  '@power-seo/readability@1.0.19':
+    resolution: {integrity: sha512-M6hdFOVCT/bUmLgcxQsWvMX5teCaZu2WtmUTwuHCbnL13hEeXW08Onrkb+IOiWacVtgcauiK4MjlzDHTE/GQlg==}
     engines: {node: '>=18.0.0', npm: '>=9.0.0', pnpm: '>=8.0.0'}
 
   '@power-seo/schema@1.0.19':
@@ -1484,7 +1515,35 @@ snapshots:
 
   '@pinojs/redact@0.4.0': {}
 
+  '@power-seo/analytics@1.0.19':
+    dependencies:
+      '@power-seo/audit': 1.0.19
+      '@power-seo/core': 1.0.19
+    transitivePeerDependencies:
+      - react
+
+  '@power-seo/audit@1.0.19':
+    dependencies:
+      '@power-seo/content-analysis': 1.0.19
+      '@power-seo/core': 1.0.19
+      '@power-seo/readability': 1.0.19
+      '@power-seo/schema': 1.0.19
+    transitivePeerDependencies:
+      - react
+
+  '@power-seo/content-analysis@1.0.19':
+    dependencies:
+      '@power-seo/core': 1.0.19
+
   '@power-seo/core@1.0.19': {}
+
+  '@power-seo/images@1.0.19':
+    dependencies:
+      '@power-seo/core': 1.0.19
+
+  '@power-seo/readability@1.0.19':
+    dependencies:
+      '@power-seo/core': 1.0.19
 
   '@power-seo/schema@1.0.19':
     dependencies:

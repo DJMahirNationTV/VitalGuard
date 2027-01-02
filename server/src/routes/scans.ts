@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { openDb } from "../db/index.js";
 import { scans, type ScanRecord } from "../db/schema.js";
+import { scanAnalytics } from "../services/analytics.js";
 import { checkHeaders } from "../services/headers.js";
 import { fetchPage } from "../services/http.js";
 import { runPageSpeedAudit } from "../services/pagespeed.js";
@@ -137,5 +138,21 @@ export async function scansRoutes(app: FastifyInstance, { db }: { db: ReturnType
       return reply.code(404).send({ error: "Scan nicht gefunden." });
     }
     return scan;
+  });
+
+  app.get<{ Params: { id: string } }>("/scans/:id/analytics", async (request, reply) => {
+    const scan = db.select({ url: scans.url, strategy: scans.strategy })
+      .from(scans).where(eq(scans.id, request.params.id)).get();
+    if (!scan) return reply.code(404).send({ error: "Scan nicht gefunden." });
+
+    const history = db.select({ createdAt: scans.createdAt, pagespeed: scans.pagespeed })
+      .from(scans)
+      .where(and(eq(scans.url, scan.url), eq(scans.strategy, scan.strategy)))
+      .orderBy(desc(scans.createdAt), desc(scans.id))
+      .limit(20)
+      .all()
+      .reverse();
+
+    return scanAnalytics(history);
   });
 }

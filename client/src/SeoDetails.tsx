@@ -1,5 +1,7 @@
 import { Braces, Check, CircleAlert, ListTree, TriangleAlert } from 'lucide-react'
 import type { SchemaResult, SeoResult, SitemapResult } from './api'
+import ImageDetails from './ImageDetails'
+import MetaTags from './MetaTags'
 
 function SitemapDetails({ sitemap }: { sitemap: SitemapResult }) {
   return (
@@ -78,7 +80,7 @@ function SchemaDetails({ schema }: { schema: SchemaResult }) {
   )
 }
 
-export default function SeoDetails({ seo }: { seo: SeoResult }) {
+export default function SeoDetails({ seo, url }: { seo: SeoResult, url: string }) {
   const details = [
     ['Page title', seo.title],
     ['Description', seo.description],
@@ -113,6 +115,8 @@ export default function SeoDetails({ seo }: { seo: SeoResult }) {
       )}
       {seo.schema && <SchemaDetails schema={seo.schema} />}
       {seo.sitemap && <SitemapDetails sitemap={seo.sitemap} />}
+      {seo.images && <ImageDetails images={seo.images} />}
+      <MetaTags seo={seo} url={url} />
     </>
   )
 }
