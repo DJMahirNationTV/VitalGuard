@@ -37,7 +37,11 @@ interface SecurityHeaders {
   url: string
   status: number
   score: number
-  headers: { name: string; value: string | null; passed: boolean }[]
+  headers: {
+    name: string
+    value: string | null
+    passed: boolean
+  }[]
 }
 
 export interface Scan {
@@ -51,11 +55,17 @@ export interface Scan {
   errors: Partial<Record<'pagespeed' | 'ssl' | 'headers', string>>
 }
 
+interface ApiError {
+  details?: string[]
+  error?: string
+  message?: string
+}
+
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const response = await fetch('/api/scans' + path, options)
 
   if (!response.ok) {
-    const data = await response.json().catch(() => null) as { details?: string[]; error?: string; message?: string } | null
+    const data = await response.json().catch(() => null) as ApiError | null
     throw new Error(data?.details?.[0] || data?.message || data?.error || 'The request failed. Try again.')
   }
 

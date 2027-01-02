@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState, type FormEvent, type MouseEvent } from 'react'
-import { ArrowRight, ArrowUp, ChevronRight, ClipboardList, Clock3, Globe2, LoaderCircle, Monitor, Smartphone } from 'lucide-react'
+import { ArrowRight, ArrowUp, CalendarDays, ChevronRight, Clock3, Globe2, LoaderCircle, Monitor, Smartphone } from 'lucide-react'
 import { createScan, formatDate, getScan, getScans, type Scan, type Strategy } from './api'
+import AuditGuide from './AuditGuide'
 
 const Report = lazy(() => import('./Report'))
 
@@ -13,7 +14,20 @@ function scanIdFromPath() {
   return window.location.pathname.match(/^\/scans\/([^/]+)\/?$/)?.[1] ?? null
 }
 
-type ScanView = { id: string; scan?: Scan; error?: string }
+type ScanView = {
+  id: string
+  scan?: Scan
+  error?: string
+}
+
+function Loading({ children }: { children: string }) {
+  return (
+    <p className="flex items-center gap-2 text-sm text-slate-600" role="status">
+      <LoaderCircle className="shrink-0 motion-safe:animate-spin" size={16} aria-hidden="true" />
+      {children}
+    </p>
+  )
+}
 
 function App() {
   const [url, setUrl] = useState('')
@@ -139,7 +153,7 @@ function App() {
                 <button className="flex min-h-11 items-center justify-center gap-2 rounded-md bg-emerald-300 px-4
                                    font-semibold text-slate-900 hover:bg-emerald-200 disabled:opacity-70"
                   disabled={scanning}>
-                  {scanning ? 'Scanning…' : 'Run scan'}
+                  {scanning ? 'Scanning' : 'Run scan'}
                   {scanning
                     ? <LoaderCircle className="motion-safe:animate-spin" size={18} aria-hidden="true" />
                     : <ArrowRight size={18} aria-hidden="true" />}
@@ -163,7 +177,7 @@ function App() {
                 </div>
               </fieldset>
 
-              {scanning && <p className="mt-2 text-sm text-slate-300" role="status">Running checks. PageSpeed can take up to 45 seconds.</p>}
+              {scanning && <p className="mt-2 text-sm text-slate-300" role="status">PageSpeed can take up to 45 seconds.</p>}
               {scanError && <p className="mt-2 text-sm text-red-300" role="alert">{scanError}</p>}
             </form>
           </div>
@@ -173,31 +187,17 @@ function App() {
         </section>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-3">
-          <div id="report" tabIndex={-1} aria-label="Audit report" className="min-w-0 scroll-mt-4 focus:outline-none lg:col-span-2">
-            {report?.scan ? (
-              <Suspense fallback={<p className="text-sm text-slate-600" role="status">Loading report…</p>}>
+          <div id="report" tabIndex={-1} aria-label={scanId ? 'Audit report' : 'About website audits'}
+            className="min-w-0 scroll-mt-4 focus:outline-none lg:col-span-2">
+            {!scanId ? <AuditGuide /> : report?.scan ? (
+              <Suspense fallback={<Loading>Loading report</Loading>}>
                 <Report scan={report.scan} />
               </Suspense>
             ) : (
               <>
                 <h2 className="mb-3 text-xl font-semibold">Audit report</h2>
-                <div className="grid min-h-48 place-content-center justify-items-center gap-2 rounded-xl
-                                border border-slate-200 bg-white p-5 text-center">
-                  <div className="mb-1 rounded-lg bg-emerald-50 p-3 text-emerald-700">
-                    {scanId && !report
-                      ? <LoaderCircle className="motion-safe:animate-spin" size={24} aria-hidden="true" />
-                      : <ClipboardList size={24} aria-hidden="true" />}
-                  </div>
-                  {report?.error ? <p role="alert">{report.error}</p> : scanId ? (
-                    <p role="status">Loading report…</p>
-                  ) : (
-                    <>
-                      <p className="font-medium">{scanning ? 'Your scan is running' : 'No report yet'}</p>
-                      <p className="text-sm text-slate-600">
-                        {scanning ? 'Results will appear here when the scan finishes.' : 'Run a new scan or select one from history.'}
-                      </p>
-                    </>
-                  )}
+                <div className="rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-600">
+                  {report?.error ? <p role="alert">{report.error}</p> : <Loading>Loading report</Loading>}
                 </div>
               </>
             )}
@@ -224,8 +224,12 @@ function App() {
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate font-medium" title={scan.url}>{scan.url.replace(/^https?:\/\//, '')}</span>
-                          <span className="block text-xs text-slate-600">
-                            <span className="capitalize">{scan.strategy}</span> · <time dateTime={scan.createdAt}>{formatDate(scan.createdAt)}</time>
+                          <span className="flex flex-wrap items-center gap-x-2 text-xs text-slate-600">
+                            <span className="capitalize">{scan.strategy}</span>
+                            <time className="inline-flex items-center gap-1" dateTime={scan.createdAt}>
+                              <CalendarDays size={12} aria-hidden="true" />
+                              {formatDate(scan.createdAt)}
+                            </time>
                           </span>
                         </span>
                         <ChevronRight className="shrink-0 text-slate-600" size={16} aria-hidden="true" />
@@ -235,10 +239,22 @@ function App() {
                 </ul>
               ) : !historyError && (
                 <div className="p-4 text-sm text-slate-600">
-                  {scans ? <p>No saved scans yet.</p> : <p role="status">Loading history…</p>}
+                  {scans ? <p>No saved scans yet.</p> : <Loading>Loading history</Loading>}
                 </div>
               )}
             </div>
+
+            {!scanId && (
+              <section className="mt-4 rounded-xl border border-emerald-100 bg-emerald-50 p-4" aria-labelledby="device-title">
+                <h2 id="device-title" className="flex items-center gap-2 font-semibold">
+                  <Smartphone className="text-emerald-700" size={17} aria-hidden="true" />
+                  Mobile or desktop?
+                </h2>
+                <p className="mt-2 text-sm leading-6 text-slate-700">
+                  Mobile tests the page like a phone. Desktop tests it like a computer. Use the same setting to compare scans.
+                </p>
+              </section>
+            )}
           </aside>
         </div>
       </main>
