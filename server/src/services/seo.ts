@@ -1,6 +1,7 @@
 import { MIMEType } from "node:util";
 import { validateMetaDescription, validateTitle } from "@power-seo/core";
 import { loadBuffer } from "cheerio";
+import { checkSchema, type SchemaResult } from "./schema.js";
 
 const maxPageBytes = 1024 * 1024;
 const maxTagLength = 2048;
@@ -11,6 +12,7 @@ export interface SeoResult {
   canonical: string | null;
   robots: string[];
   issues: string[];
+  schema?: SchemaResult;
 }
 
 function parseUrl(value: string, base: URL) {
@@ -95,5 +97,6 @@ export async function checkSeo(response: Response, url: URL): Promise<SeoResult>
     canonical: canonical?.slice(0, maxTagLength) ?? null,
     robots: robots.slice(0, 10).map((rule) => rule.slice(0, maxTagLength)),
     issues,
+    schema: checkSchema($('script[type="application/ld+json" i]').map((_, tag) => $(tag).text()).get()),
   };
 }

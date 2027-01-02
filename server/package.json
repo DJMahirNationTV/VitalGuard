@@ -18,6 +18,7 @@
     "@fastify/rate-limit": "^11.3.1",
     "@fastify/static": "^11.0.0",
     "@power-seo/core": "1.0.19",
+    "@power-seo/schema": "1.0.19",
     "better-sqlite3": "^13.2.0",
     "cheerio": "^1.2.0",
     "dotenv": "^18.0.10",
