@@ -55,6 +55,14 @@ export interface SchemaResult {
   issueCount: number
 }
 
+export interface SitemapResult {
+  url: string
+  status: 'sitemap' | 'index' | 'missing' | 'invalid' | 'unavailable'
+  entries: number
+  issues: string[]
+  issueCount: number
+}
+
 export interface SeoResult {
   title: string | null
   description: string | null
@@ -62,6 +70,7 @@ export interface SeoResult {
   robots: string[]
   issues: string[]
   schema?: SchemaResult
+  sitemap?: SitemapResult
 }
 
 export interface Scan {

@@ -1,5 +1,36 @@
-import { Braces, Check, CircleAlert, TriangleAlert } from 'lucide-react'
-import type { SchemaResult, SeoResult } from './api'
+import { Braces, Check, CircleAlert, ListTree, TriangleAlert } from 'lucide-react'
+import type { SchemaResult, SeoResult, SitemapResult } from './api'
+
+function SitemapDetails({ sitemap }: { sitemap: SitemapResult }) {
+  return (
+    <section className="mt-5 border-t border-slate-200 pt-4 text-sm">
+      <h4 className="flex items-center gap-2 font-semibold">
+        <ListTree className="text-emerald-700" size={17} aria-hidden="true" />
+        Sitemap
+      </h4>
+      <p className="mt-2 wrap-anywhere text-slate-600">{sitemap.url}</p>
+      {sitemap.status === 'sitemap' && <p className="mt-1 text-slate-600">{sitemap.entries} URLs found</p>}
+      {sitemap.status === 'index' && <p className="mt-1 text-slate-600">{sitemap.entries} sitemaps listed in this index</p>}
+      {sitemap.issues.length ? (
+        <ul className="mt-3 space-y-2 text-amber-800">
+          {sitemap.issues.map((message, index) => (
+            <li className="flex items-start gap-2" key={index}>
+              <TriangleAlert className="mt-0.5 shrink-0" size={16} aria-hidden="true" />
+              <span className="wrap-anywhere">{message}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-3 flex items-center gap-2 text-emerald-700">
+          <Check size={16} aria-hidden="true" /> No issues found in this file
+        </p>
+      )}
+      {sitemap.issueCount > sitemap.issues.length && (
+        <p className="mt-2 text-slate-600">Showing {sitemap.issues.length} of {sitemap.issueCount} issues.</p>
+      )}
+    </section>
+  )
+}
 
 function SchemaDetails({ schema }: { schema: SchemaResult }) {
   return (
@@ -81,6 +112,7 @@ export default function SeoDetails({ seo }: { seo: SeoResult }) {
         </p>
       )}
       {seo.schema && <SchemaDetails schema={seo.schema} />}
+      {seo.sitemap && <SitemapDetails sitemap={seo.sitemap} />}
     </>
   )
 }
