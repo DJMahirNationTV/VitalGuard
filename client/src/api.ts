@@ -44,12 +44,24 @@ interface SecurityHeaders {
   }[]
 }
 
+export interface SchemaResult {
+  blocks: number
+  types: string[]
+  typeCount: number
+  issues: {
+    severity: 'error' | 'warning'
+    message: string
+  }[]
+  issueCount: number
+}
+
 export interface SeoResult {
   title: string | null
   description: string | null
   canonical: string | null
   robots: string[]
   issues: string[]
+  schema?: SchemaResult
 }
 
 export interface Scan {

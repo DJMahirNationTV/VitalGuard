@@ -1,5 +1,51 @@
-import { Check, TriangleAlert } from 'lucide-react'
-import type { SeoResult } from './api'
+import { Braces, Check, CircleAlert, TriangleAlert } from 'lucide-react'
+import type { SchemaResult, SeoResult } from './api'
+
+function SchemaDetails({ schema }: { schema: SchemaResult }) {
+  return (
+    <section className="mt-5 border-t border-slate-200 pt-4 text-sm">
+      <h4 className="flex items-center gap-2 font-semibold">
+        <Braces className="text-emerald-700" size={17} aria-hidden="true" />
+        Structured data
+      </h4>
+      {schema.blocks === 0 ? (
+        <p className="mt-2 text-slate-600">No JSON-LD found.</p>
+      ) : (
+        <>
+          <p className="mt-2 text-slate-600">
+            {schema.blocks} JSON-LD {schema.blocks === 1 ? 'block' : 'blocks'} found
+          </p>
+          <p className="mt-1 wrap-anywhere text-slate-600">
+            {schema.types.length ? schema.types.join(', ') : 'No schema types found.'}
+            {schema.typeCount > schema.types.length && (
+              <span className="ml-1">and {schema.typeCount - schema.types.length} more</span>
+            )}
+          </p>
+          {schema.issues.length ? (
+            <ul className="mt-3 space-y-2">
+              {schema.issues.map(({ severity, message }, index) => {
+                const Icon = severity === 'error' ? CircleAlert : TriangleAlert
+                return (
+                  <li className={`flex items-start gap-2 ${severity === 'error' ? 'text-red-700' : 'text-amber-800'}`} key={index}>
+                    <Icon className="mt-0.5 shrink-0" size={16} aria-hidden="true" />
+                    <span className="wrap-anywhere">{message}</span>
+                  </li>
+                )
+              })}
+            </ul>
+          ) : schema.types.length > 0 && (
+            <p className="mt-3 flex items-center gap-2 text-emerald-700">
+              <Check size={16} aria-hidden="true" /> No issues found in these checks
+            </p>
+          )}
+          {schema.issueCount > schema.issues.length && (
+            <p className="mt-2 text-slate-600">Showing {schema.issues.length} of {schema.issueCount} issues.</p>
+          )}
+        </>
+      )}
+    </section>
+  )
+}
 
 export default function SeoDetails({ seo }: { seo: SeoResult }) {
   const details = [
@@ -34,6 +80,7 @@ export default function SeoDetails({ seo }: { seo: SeoResult }) {
           <Check size={16} aria-hidden="true" /> No issues found in these checks
         </p>
       )}
+      {seo.schema && <SchemaDetails schema={seo.schema} />}
     </>
   )
 }
