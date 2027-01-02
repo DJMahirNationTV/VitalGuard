@@ -13,6 +13,14 @@ export interface SeoResult {
   issues: string[];
 }
 
+function parseUrl(value: string, base: URL) {
+  try {
+    return new URL(value, base);
+  } catch {
+    return null;
+  }
+}
+
 async function readHtml(body: ReadableStream<Uint8Array>) {
   const reader = body.getReader();
   const chunks: Uint8Array[] = [];
@@ -70,8 +78,8 @@ export async function checkSeo(response: Response, url: URL): Promise<SeoResult>
   if (!canonical) {
     issues.push("No canonical link found.");
   } else {
-    const base = URL.parse(head.find("base[href]").first().attr("href") ?? "", url) ?? url;
-    const canonicalUrl = URL.parse(canonical, base);
+    const base = parseUrl(head.find("base[href]").first().attr("href") ?? "", url) ?? url;
+    const canonicalUrl = parseUrl(canonical, base);
     if (!canonicalUrl || !["http:", "https:"].includes(canonicalUrl.protocol)) {
       issues.push("The canonical link is not a valid web URL.");
     }

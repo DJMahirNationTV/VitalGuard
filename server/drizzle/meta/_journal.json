@@ -8,6 +8,13 @@
       "when": 1798631769238,
       "tag": "0000_create_scans",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1798893803296,
+      "tag": "0001_add_seo_metadata",
+      "breakpoints": true
     }
   ]
 }
